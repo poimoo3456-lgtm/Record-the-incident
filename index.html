@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบบันทึกข้อมูลกู้ภัยแสวงหา</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;700&display=swap');
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Sarabun', sans-serif;
+        }
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: #ffffff;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+    <div class="max-w-lg mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        <!-- Header with Logo and Title -->
+        <div class="bg-gradient-to-r from-blue-700 to-blue-500 p-8 text-white text-center">
+            <div class="flex justify-center mb-4">
+                <img src="https://cdn.phototourl.com/uploads/2026-03-03-d881c1f4-6f81-414b-a7c4-525d7890ff43.jpg" 
+                     alt="โลโก้กู้ภัยแสวงหา" 
+                     class="w-24 h-24 object-cover rounded-full border-4 border-white shadow-lg bg-white"
+                     onerror="this.src='https://via.placeholder.com/100?text=Rescue'">
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">ใบบันทึกข้อมูลกู้ภัยแสวงหา</h1>
+            <p class="text-blue-100 text-sm mt-1 opacity-90">ระบบรายงานเหตุผ่าน Telegram API</p>
+        </div>
+
+        <form id="rescueForm" class="p-6 md:p-8 space-y-5">
+            <!-- 1. ชื่อคนไข้ -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-user-injured mr-2 text-blue-500"></i>ชื่อคนไข้</label>
+                <input type="text" id="patientName" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="ระบุชื่อ-นามสกุล">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- 2. อายุ -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-calendar-day mr-2 text-blue-500"></i>อายุ</label>
+                    <input type="number" id="patientAge" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none" placeholder="ปี">
+                </div>
+                <!-- 3. เพศ -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-venus-mars mr-2 text-blue-500"></i>เพศ</label>
+                    <select id="patientGender" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none">
+                        <option value="">เลือกเพศ</option>
+                        <option value="ชาย">ชาย</option>
+                        <option value="หญิง">หญิง</option>
+                        <option value="อื่นๆ">อื่นๆ</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 4. โรงพยาบาล -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-hospital mr-2 text-blue-500"></i>โรงพยาบาลที่นำส่ง</label>
+                <input type="text" id="hospital" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none" placeholder="ระบุชื่อโรงพยาบาล">
+            </div>
+
+            <!-- 5. เกิดเหตุอะไร -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-comment-dots mr-2 text-blue-500"></i>รายละเอียดเหตุการณ์</label>
+                <textarea id="incidentDetail" required rows="3" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none" placeholder="ระบุสาเหตุหรืออาการเบื้องต้น"></textarea>
+            </div>
+
+            <!-- 6. เลขบัตรประชาชน -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-id-card mr-2 text-blue-500"></i>เลขบัตรประชาชน (ถ้ามี)</label>
+                <input type="text" id="idCard" maxlength="13" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none" placeholder="เลข 13 หลัก">
+            </div>
+
+            <!-- 7. เพิ่มรูปใบเสร็จ -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5"><i class="fa-solid fa-receipt mr-2 text-blue-500"></i>รูปภาพใบเสร็จ / หลักฐานนำส่ง</label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-200 border-dashed rounded-2xl hover:border-blue-400 transition cursor-pointer bg-gray-50" onclick="document.getElementById('receiptImg').click()">
+                    <div class="space-y-2 text-center">
+                        <i class="fa-solid fa-cloud-arrow-up text-gray-400 text-4xl"></i>
+                        <div class="text-sm text-gray-600">
+                            <span class="font-bold text-blue-600">กดเพื่อถ่ายภาพ</span> หรือเลือกรูปภาพ
+                        </div>
+                        <p class="text-xs text-gray-400" id="fileNameDisplay">รองรับไฟล์ JPG, PNG</p>
+                    </div>
+                </div>
+                <input type="file" id="receiptImg" accept="image/*" class="hidden" onchange="previewImage(this)">
+                <div id="previewContainer" class="mt-4 hidden relative">
+                    <img id="imagePreview" class="w-full h-auto rounded-xl shadow-md border-2 border-blue-100">
+                    <button type="button" onclick="removeImage()" class="absolute top-2 right-2 bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg"><i class="fa-solid fa-times"></i></button>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl hover:bg-blue-700 active:scale-95 transition-all duration-200 flex justify-center items-center gap-3 shadow-xl text-lg mt-8">
+                <i class="fa-solid fa-paper-plane"></i>
+                บันทึกและส่งรายงาน
+            </button>
+        </form>
+    </div>
+
+    <!-- Status Modal -->
+    <div id="statusModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-6 z-50">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl scale-up-animation">
+            <div id="modalIcon" class="mb-5 animate-bounce"></div>
+            <h2 id="modalTitle" class="text-2xl font-bold mb-3 text-gray-800"></h2>
+            <p id="modalMsg" class="text-gray-600 mb-8 leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 py-3 rounded-xl font-bold text-white hover:bg-blue-700 transition shadow-lg">ตกลง</button>
+        </div>
+    </div>
+
+    <script>
+        // API CONFIG
+        const BOT_TOKEN = '8660741662:AAGRXqldHGdJvqchAPYwA96gkWDXup1BFI8';
+        const CHAT_ID = '7967010433';
+        
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('previewContainer');
+            const fileNameDisplay = document.getElementById('fileNameDisplay');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.classList.remove('hidden');
+                    fileNameDisplay.innerText = input.files[0].name;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('receiptImg').value = '';
+            document.getElementById('previewContainer').classList.add('hidden');
+            document.getElementById('fileNameDisplay').innerText = 'รองรับไฟล์ JPG, PNG';
+        }
+
+        async function sendToTelegram(formData, imageFile) {
+            const message = `📋 *ใบบันทึกข้อมูลกู้ภัยแสวงหา*\n` +
+                            `━━━━━━━━━━━━━━━━━━\n` +
+                            `👤 *ชื่อคนไข้:* ${formData.name}\n` +
+                            `🎂 *อายุ:* ${formData.age} ปี   🚻 *เพศ:* ${formData.gender}\n` +
+                            `🏥 *โรงพยาบาล:* ${formData.hospital}\n` +
+                            `📝 *รายละเอียด:* ${formData.incident}\n` +
+                            `🆔 *เลขบัตรประชาชน:* ${formData.idCard || 'ไม่ระบุ'}\n` +
+                            `━━━━━━━━━━━━━━━━━━\n` +
+                            `📅 *วันที่แจ้ง:* ${new Date().toLocaleDateString('th-TH')}\n` +
+                            `⏰ *เวลา:* ${new Date().toLocaleTimeString('th-TH')} น.`;
+
+            try {
+                // 1. Send Message
+                const msgResponse = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+                // 2. Send Photo if exists
+                if (imageFile && msgResponse.ok) {
+                    const photoData = new FormData();
+                    photoData.append('chat_id', CHAT_ID);
+                    photoData.append('photo', imageFile);
+                    photoData.append('caption', `📸 ภาพใบเสร็จนำส่ง: ${formData.name}`);
+
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        body: photoData
+                    });
+                }
+                
+                return msgResponse.ok;
+            } catch (error) {
+                console.error('API Error:', error);
+                return false;
+            }
+        }
+
+        const form = document.getElementById('rescueForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            // UI Feedback
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> กำลังบันทึกข้อมูล...';
+
+            const data = {
+                name: document.getElementById('patientName').value,
+                age: document.getElementById('patientAge').value,
+                gender: document.getElementById('patientGender').value,
+                hospital: document.getElementById('hospital').value,
+                incident: document.getElementById('incidentDetail').value,
+                idCard: document.getElementById('idCard').value
+            };
+            
+            const imageFile = document.getElementById('receiptImg').files[0];
+
+            const success = await sendToTelegram(data, imageFile);
+
+            if (success) {
+                showModal('บันทึกสำเร็จ!', 'ข้อมูลของคุณถูกส่งไปยังศูนย์รับแจ้งเหตุผ่าน Telegram เรียบร้อยแล้ว', 'success');
+                form.reset();
+                removeImage();
+            } else {
+                showModal('ผิดพลาด!', 'ไม่สามารถเชื่อมต่อ API ได้ กรุณาตรวจสอบการตั้งค่า Bot Token', 'error');
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> บันทึกและส่งรายงาน';
+        };
+
+        function showModal(title, msg, type) {
+            const modal = document.getElementById('statusModal');
+            const mTitle = document.getElementById('modalTitle');
+            const mMsg = document.getElementById('modalMsg');
+            const mIcon = document.getElementById('modalIcon');
+
+            mTitle.innerText = title;
+            mMsg.innerText = msg;
+            
+            if (type === 'success') {
+                mIcon.innerHTML = '<i class="fa-solid fa-circle-check text-6xl text-green-500"></i>';
+                mTitle.className = 'text-2xl font-bold mb-3 text-green-600';
+            } else {
+                mIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-6xl text-red-500"></i>';
+                mTitle.className = 'text-2xl font-bold mb-3 text-red-600';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('statusModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
